@@ -1,0 +1,8 @@
+relationship f82570c1-32cf-56ab-b22b-0e3caa0bc252
+	fromColumn: fact_declines.bank_slug
+	toColumn: dim_bank.bank_slug
+
+relationship 96fac4de-3b1e-52d0-8f42-ad7f86532357
+	fromColumn: fact_declines.month
+	toColumn: dim_month.month
+

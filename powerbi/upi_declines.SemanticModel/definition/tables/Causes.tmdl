@@ -1,0 +1,31 @@
+table Causes
+	lineageTag: 0fad57a0-d98e-5f83-8af1-1ad12a0fca58
+
+	column cause
+		dataType: string
+		lineageTag: c56d613a-3a73-5707-ab1a-4ad33d99c79b
+		summarizeBy: none
+		sourceColumn: cause
+		sortByColumn: order
+
+	column order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 24eef7bd-97fb-5e12-8934-a5eaf6384789
+		summarizeBy: none
+		sourceColumn: order
+
+	partition Causes = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [cause = text, order = Int64.Type],
+				        {{"AutoPay grew", 1}, {"AutoPay failed more", 2}, {"Everything else", 3}}
+				    )
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

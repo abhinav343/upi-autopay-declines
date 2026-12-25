@@ -1,0 +1,31 @@
+{
+  "name": "UPI declines",
+  "dataColors": [
+    "#E0005A",
+    "#1B3BFF",
+    "#FFC300",
+    "#1A0B2E",
+    "#00A37A",
+    "#8FA0FF"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1A0B2E",
+  "tableAccent": "#1B3BFF",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1A0B2E",
+      "fontSize": 13
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "color": "#1A0B2E",
+      "fontSize": 11
+    },
+    "callout": {
+      "fontFace": "Segoe UI Bold",
+      "color": "#1A0B2E",
+      "fontSize": 30
+    }
+  }
+}

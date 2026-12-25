@@ -1,0 +1,54 @@
+table fact_declines
+	lineageTag: c3682825-918f-5d38-89cb-2430384ba8ce
+
+	column month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: 46867a39-002e-5f9e-ac8f-4b99f099b5df
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column bank_slug
+		dataType: string
+		isHidden
+		lineageTag: 4b19cb8b-fbc7-5e14-a18a-133d1b0b5912
+		summarizeBy: none
+		sourceColumn: bank_slug
+
+	column payment_type
+		dataType: string
+		lineageTag: 169e18d3-8148-5de0-ac99-16b8ab31907d
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column requests
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 973b8ec3-9f41-5d1a-bf37-82df090ef1e9
+		summarizeBy: none
+		sourceColumn: requests
+
+	column business_declines
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ac5d2db0-a170-5e08-a89b-03eaba86973c
+		summarizeBy: none
+		sourceColumn: business_declines
+
+	partition fact_declines = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataFolder & "fact_declines.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"month", type date}, {"bank_slug", type text}, {"payment_type", type text}, {"requests", Int64.Type}, {"business_declines", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,5 @@
+expression DataFolder = "https://raw.githubusercontent.com/abhinav343/upi-autopay-declines/main/powerbi/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: a2c0ab6a-f7a4-5c8d-889e-5479e3030929
+
+	annotation PBI_ResultType = Text
+

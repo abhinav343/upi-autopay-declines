@@ -1,0 +1,87 @@
+table 'Key measures'
+	lineageTag: 66838d07-79fd-5c9c-805d-2fad587cd425
+
+	measure 'Total requests' = SUM ( fact_declines[requests] )
+		formatString: #,0
+		lineageTag: cc271ec2-d055-5dbc-9efb-f929864ccfc4
+
+	measure 'Total declines' = SUM ( fact_declines[business_declines] )
+		formatString: #,0
+		lineageTag: 43ebbf9b-585f-5a0d-9838-a45067b3a82f
+
+	measure 'Requests (million)' = [Total requests] / 1000000
+		formatString: #,0
+		lineageTag: 57e4a968-ad82-5473-a0f9-2bfed4244bbd
+
+	measure 'Decline rate' = DIVIDE ( [Total declines], [Total requests] )
+		formatString: 0.0%
+		lineageTag: c88870db-1d58-5a58-9706-c94b7ae7c0c9
+
+	measure 'Decline rate without AutoPay' = CALCULATE ( [Decline rate], fact_declines[payment_type] = "Everything else" )
+		formatString: 0.0%
+		lineageTag: 415ade53-a0e2-50b4-ab5f-41adf94fe4b7
+
+	measure 'AutoPay decline rate' = CALCULATE ( [Decline rate], fact_declines[payment_type] = "AutoPay" )
+		formatString: 0.0%
+		lineageTag: 1d16efdb-23c6-5c91-baaf-71f925b26849
+
+	measure 'AutoPay share of requests' = DIVIDE ( CALCULATE ( [Total requests], fact_declines[payment_type] = "AutoPay" ), [Total requests] )
+		formatString: 0.0%
+		lineageTag: 3b9944dd-3a74-58cb-bd0d-068f592810f4
+
+	measure 'AutoPay share of declines' = DIVIDE ( CALCULATE ( [Total declines], fact_declines[payment_type] = "AutoPay" ), [Total declines] )
+		formatString: 0.0%
+		lineageTag: 49dc98a9-157e-5c7b-b61c-525fe734a8ef
+
+	measure 'Change in a year without AutoPay (points)' =
+			VAR ThisMonth = MAX ( dim_month[month] )
+			VAR RateNow =
+			    CALCULATE ( [Decline rate without AutoPay], dim_month[month] = ThisMonth )
+			VAR RateYearAgo =
+			    CALCULATE (
+			        [Decline rate without AutoPay],
+			        REMOVEFILTERS ( dim_month ),
+			        dim_month[month] = EDATE ( ThisMonth, -12 )
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( RateNow ) && NOT ISBLANK ( RateYearAgo ), 100 * ( RateNow - RateYearAgo ) )
+		formatString: +0.0;-0.0;0.0
+		lineageTag: 414d51e7-5676-5467-b5b0-89460178e76e
+
+	measure 'Points added since Nov 2023' =
+			VAR FromMonth = DATE ( 2023, 11, 1 )
+			VAR ToMonth = MAXX ( ALL ( dim_month ), dim_month[month] )
+			VAR ShareBefore = CALCULATE ( [AutoPay share of requests], REMOVEFILTERS ( dim_month ), dim_month[month] = FromMonth )
+			VAR ShareAfter = CALCULATE ( [AutoPay share of requests], REMOVEFILTERS ( dim_month ), dim_month[month] = ToMonth )
+			VAR AutoBefore = CALCULATE ( [AutoPay decline rate], REMOVEFILTERS ( dim_month ), dim_month[month] = FromMonth )
+			VAR AutoAfter = CALCULATE ( [AutoPay decline rate], REMOVEFILTERS ( dim_month ), dim_month[month] = ToMonth )
+			VAR OtherBefore = CALCULATE ( [Decline rate without AutoPay], REMOVEFILTERS ( dim_month ), dim_month[month] = FromMonth )
+			VAR OtherAfter = CALCULATE ( [Decline rate without AutoPay], REMOVEFILTERS ( dim_month ), dim_month[month] = ToMonth )
+			VAR BiggerShare = ( ShareAfter - ShareBefore ) * ( AutoBefore + AutoAfter - OtherBefore - OtherAfter ) / 2
+			VAR FailedMore = ( AutoAfter - AutoBefore ) * ( ShareBefore + ShareAfter ) / 2
+			VAR EverythingElse = ( OtherAfter - OtherBefore ) * ( 1 - ( ShareBefore + ShareAfter ) / 2 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( ShareBefore ) && NOT ISBLANK ( ShareAfter ),
+			        100
+			            * SUMX (
+			                VALUES ( Causes[order] ),
+			                SWITCH ( Causes[order], 1, BiggerShare, 2, FailedMore, 3, EverythingElse )
+			            )
+			    )
+		formatString: +0.00;-0.00;0.00
+		lineageTag: 9471b3a8-20a3-594c-85ee-7e4d53292a3e
+
+	column note
+		dataType: string
+		isHidden
+		lineageTag: 2db62b29-93fd-5cb0-b599-60a6014f2936
+		summarizeBy: none
+		sourceColumn: note
+
+	partition 'Key measures' = m
+		mode: import
+		source = #table(type table [note = text], {{"holds the measures"}})
+
+	annotation PBI_ResultType = Table
+

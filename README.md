@@ -36,6 +36,8 @@ rose at 15. A bank reading only the published number could spend its time on PIN
 when the extra declines are automatic debits. The banks that did get worse, Jio Payments Bank,
 Indian Bank and Bank of Baroda, are hard to spot in the published figure.
 
+![Power BI table of banks, sorted by yearly change without AutoPay](powerbi/images/banks.jpg)
+
 ## Is AutoPay really inside the main table?
 
 Everything depends on that, and I couldn't find NPCI saying so. Four checks:
@@ -76,7 +78,7 @@ The data is already in `data/raw`. `python src/download.py --refresh` fetches it
 | `sql/` | the analysis, in five short files |
 | `src/run.py` | runs the SQL and the checks |
 | `site/` | the interactive page |
-| `powerbi/` | a star schema and steps to build the same report in Power BI |
+| `powerbi/` | a [Power BI report](powerbi/BUILD_GUIDE.md) on a star schema, saved as text files |
 
 ## Data
 
