@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why UPI's decline rate doubled</title>
+<meta name="description" content="UPI's business decline rate more than doubled in three years. Take automatic debits out and it did not rise at all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sun:#FFC300;--ink:#1A0B2E;--all:#E0005A;--other:#1B3BFF;--mute:#5B4E70;--line:#DDD6E6;--paper:#fff;--mint:#C9F7E3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 Figtree,system-ui,sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2{font-family:"Bricolage Grotesque",Figtree,sans-serif;font-weight:800;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h1{font-size:clamp(42px,8.2vw,104px);line-height:.93}
+h2{font-size:clamp(28px,4.2vw,50px);line-height:1.02}
+p{max-width:66ch;margin:14px 0}
+a{color:inherit}
+header{background:var(--sun);padding:56px 0 48px}
+header p{font-size:21px;max-width:56ch;margin-top:26px}
+.nums{display:flex;flex-wrap:wrap;gap:12px 48px;margin-top:34px;border-top:3px solid var(--ink);padding-top:18px}
+.nums b{display:block;font:800 40px/1 "Bricolage Grotesque",sans-serif}
+.nums span{font-size:15.5px;display:block;max-width:25ch;margin-top:6px}
+section{padding:64px 0}
+.dark{background:var(--ink);color:#fff}
+.mint{background:var(--mint)}
+label{font-weight:600;font-size:16px}
+select{font:600 16px Figtree,sans-serif;padding:10px 12px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;margin-left:8px;max-width:100%}
+select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--other);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 26px;font-size:16px;margin:18px 0 4px}
+.legend i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:8px}
+.chart{position:relative;margin-top:8px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:Figtree,sans-serif;fill:var(--mute);font-size:13.5px}
+svg text.k{fill:var(--ink);font-weight:800}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:14.5px;line-height:1.45;padding:9px 12px;display:none;white-space:nowrap;z-index:3}
+.bars{display:grid;grid-template-columns:minmax(150px,270px) 1fr;gap:16px 20px;align-items:center;margin-top:30px;max-width:900px}
+.bars .t{height:26px;position:relative}
+.bars .b{position:absolute;top:0;height:26px;border-radius:0 4px 4px 0}
+.bars .v{position:absolute;top:0;line-height:26px;font-weight:800;padding:0 8px}
+.zero{position:absolute;top:-8px;bottom:-8px;width:1px;background:#8d80a3}
+.scroll{overflow-x:auto;margin-top:22px}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums;min-width:720px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+th{padding:0;border-bottom:3px solid var(--ink);vertical-align:bottom}
+th button{all:unset;cursor:pointer;font-weight:800;font-size:14.5px;line-height:1.25;padding:9px 10px;display:block;box-sizing:border-box;width:100%}
+th[aria-sort] button::after{content:" ↓"} th[aria-sort=ascending] button::after{content:" ↑"}
+details{margin-top:18px} summary{cursor:pointer;font-weight:600}
+ul{padding-left:20px;max-width:68ch} li{margin:9px 0}
+footer{background:var(--ink);color:#fff;padding:40px 0;font-size:15.5px}
+@media(max-width:640px){section{padding:46px 0}.bars{grid-template-columns:1fr;gap:4px}.bars .t{margin-bottom:14px}.nums b{font-size:34px}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>UPI says no twice as often. It isn't the payments you make.</h1>
+<p>Banks now turn down about 1 in 9 UPI requests, up from 1 in 22 three years ago. Take out AutoPay, the automatic debits for subscriptions, loans and SIPs, and the rate has not risen at all.</p>
+<div class="nums" id="nums"></div>
+</div></header>
+
+<section><div class="w">
+<h2>Since 2024 one line climbs. The other stays flat.</h2>
+<p>Business declines as a share of requests. A business decline is a "no" for a reason such as low balance, a wrong PIN or a limit, not a system failure.</p>
+<p><label>Bank <select id="bank"></select></label></p>
+<div class="legend"><span><i style="background:var(--all)"></i>All UPI requests (the published figure)</span><span><i style="background:var(--other)"></i>Without AutoPay</span></div>
+<div class="chart" id="line"></div>
+<p id="lineNote" style="font-size:16px;color:var(--mute)"></p>
+<details><summary>Show these numbers as a table</summary><div class="scroll" id="lineTable"></div></details>
+</div></section>
+
+<section class="dark"><div class="w">
+<h2>What pushed the rate up by <span id="tot"></span> points</h2>
+<p>November 2023 to November 2026. The three parts add up exactly.</p>
+<div class="bars" id="bars"></div>
+<p style="margin-top:34px">AutoPay went from under 1% of requests to 10%, and about three in four of those debits are declined. That alone explains the rise.</p>
+</div></section>
+
+<section><div class="w">
+<h2>The ranking changes when you separate the two</h2>
+<p>In the last year the published rate rose at all 40 banks that can be compared. Without AutoPay it rose at only 15. Jio Payments Bank, Indian Bank and Bank of Baroda rose most, so those are the ones to ask about.</p>
+<p style="font-size:16px;color:var(--mute)">November 2026. Select a heading to sort.</p>
+<div class="scroll" id="table"></div>
+</div></section>
+
+<section class="mint"><div class="w">
+<h2>How sure is this?</h2>
+<p>It only works if AutoPay debits are counted inside the main table. I couldn't find NPCI saying so, so I tested it.</p>
+<ul id="evidence"></ul>
+<h2 style="margin-top:44px;font-size:32px">What it can't tell you</h2>
+<ul>
+<li><b>How many people were affected.</b> The table counts attempts. NPCI allows one attempt and three retries, so one missed instalment can count four times. In November 2026 the share of separate debits that finally went through could be anywhere from <span id="lo"></span> to <span id="hi"></span>.</li>
+<li><b>Why each debit failed.</b> NPCI doesn't publish reasons by bank.</li>
+<li><b>Technical failures.</b> In 56 of 2,321 bank-months the AutoPay table shows slightly more of them than the main table does, so NPCI seems to sort those differently. I left them out.</li>
+<li><b>Banks outside NPCI's top 50.</b> The banks used here cover 91% to 99% of the volume it lists.</li>
+</ul>
+</div></section>
+
+<section><div class="w">
+<h2>What I would do with it</h2>
+<ul>
+<li><b>Report two numbers.</b> One decline rate for payments people make and one for automatic debits. The single figure now mostly measures AutoPay.</li>
+<li><b>Before blaming a bank, remove AutoPay.</b> Fino Payments Bank has the highest published rate but only the fifth highest without AutoPay.</li>
+<li><b>Publish success per debit, not per attempt.</b> That would show whether retries recover money or just add declines.</li>
+</ul>
+</div></section>
+
+<footer><div class="w">Source: NPCI, compiled by <a href="https://payments.report">Payments Report</a> (CC BY 4.0). RBI counts from the same compilation. Decline rates without AutoPay are my own calculation. Not affiliated with NPCI, RBI or any bank.</div></footer>
+
+<script src="data.js"></script>
+<script>
+const D=window.DATA,$=s=>document.querySelector(s),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const f=(x,d=1)=>x==null?'–':x.toFixed(d).replace('-','−'),lab=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
+const A=D.banks['All listed banks'],n=A.month.length-1,i0=A.month.indexOf('2023-11');
+$('#nums').innerHTML=[[f(A.all[i0])+'% → '+f(A.all[n])+'%','all UPI requests declined, Nov 2023 to Nov 2026'],[f(A.other[i0])+'% → '+f(A.other[n])+'%','the same rate without AutoPay'],['68% of declines','come from AutoPay, which is 10% of requests']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+const sel=$('#bank');Object.keys(D.banks).forEach(b=>sel.add(new Option(b,b)));
+function draw(name){
+ const s=D.banks[name],W=Math.max(320,Math.min(1000,$('#line').clientWidth)),H=W<600?300:430,L=44,R=W<600?58:74,T=16,B=34,all=A.month,x=m=>L+(W-L-R)*all.indexOf(m)/(all.length-1);
+ const top=Math.max(...s.all,...s.other),step=top>20?10:top>10?4:2,ymax=Math.ceil(top/step)*step,y=v=>T+(H-T-B)*(1-v/ymax);
+ let g='';for(let v=0;v<=ymax;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#E8E2EF"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end">${v}%</text>`;
+ all.forEach(m=>{if(m.endsWith('-01'))g+=`<text x="${x(m)}" y="${H-8}">${m.slice(0,4)}</text>`});
+ const path=k=>{let d='',p=-9;s.month.forEach((m,i)=>{const j=all.indexOf(m);d+=(j-p===1?'L':'M')+x(m).toFixed(1)+' '+y(s[k][i]).toFixed(1);p=j});return d};
+ const e=s.month.length-1,ya=y(s.all[e]),yo=y(s.other[e]);
+ const end=(k,c,yy)=>`<circle cx="${x(s.month[e])}" cy="${y(s[k][e])}" r="5" fill="${c}" stroke="#fff" stroke-width="2"/><text class="k" x="${x(s.month[e])+11}" y="${yy+5}" style="font-size:17px">${f(s[k][e])}%</text>`;
+ $('#line').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Decline rate by month for ${name}: ${f(s.all[0])}% to ${f(s.all[e])}% for all requests, ${f(s.other[0])}% to ${f(s.other[e])}% without AutoPay">${g}<path d="${path('all')}" fill="none" stroke="#E0005A" stroke-width="2.5" stroke-linejoin="round"/><path d="${path('other')}" fill="none" stroke="#1B3BFF" stroke-width="2.5" stroke-linejoin="round"/>${end('all','#E0005A',Math.min(ya,yo-20))}${end('other','#1B3BFF',yo)}<line id="cx" y1="${T}" y2="${H-B}" stroke="#1A0B2E" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip"></div>`;
+ const svg=$('#line svg'),tip=$('#line .tip'),cx=$('#cx');
+ const move=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let b=0;s.month.forEach((m,i)=>{if(Math.abs(x(m)-px)<Math.abs(x(s.month[b])-px))b=i});
+  const X=x(s.month[b]);cx.setAttribute('x1',X);cx.setAttribute('x2',X);cx.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${lab(s.month[b])}</b><br>All requests: ${f(s.all[b],2)}%<br>Without AutoPay: ${f(s.other[b],2)}%<br>AutoPay only: ${f(s.autopay[b])}% declined,<br>${f(s.share[b])}% of requests`;tip.style.display='block';
+  const l=X/W*r.width;tip.style.left=Math.max(0,l>r.width/2?l-tip.offsetWidth-14:l+14)+'px';tip.style.top='8px'};
+ svg.onpointermove=move;svg.onpointerdown=move;svg.onpointerleave=()=>{tip.style.display='none';cx.setAttribute('visibility','hidden')};
+ $('#lineNote').textContent=(name==='All listed banks'?'Banks that appear in both NPCI tables each month, weighted by volume.':'Gaps are months when NPCI did not list this bank in both tables.')+' The dip in May 2025 came when AutoPay requests fell by a fifth in one month.';
+ if(name!=='All listed banks')$('#lineNote').textContent='Gaps are months when NPCI did not list this bank in both tables.';
+ $('#lineTable').innerHTML='<table><thead><tr>'+['Month','All requests','Without AutoPay','AutoPay only','AutoPay share of requests'].map(h=>`<th style="padding:9px 10px;font-size:14.5px">${h}</th>`).join('')+'</tr></thead><tbody>'+s.month.map((m,i)=>`<tr><td>${lab(m)}</td><td>${f(s.all[i],2)}%</td><td>${f(s.other[i],2)}%</td><td>${f(s.autopay[i])}%</td><td>${f(s.share[i])}%</td></tr>`).reverse().join('')+'</tbody></table>';
+}
+sel.onchange=()=>draw(sel.value);draw('All listed banks');
+let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;draw(sel.value)}});
+const C=D.changed;$('#tot').textContent=f(C.total_change);
+const parts=[['AutoPay became a bigger share of requests',C.autopay_bigger_share],['AutoPay debits failed more often',C.autopay_failed_more],["Everything else (failed slightly less often)",C.other_payments_failed_more]],z=8,sc=76/C.autopay_bigger_share;
+$('#bars').innerHTML=parts.map(([t,v])=>{const w=Math.abs(v)*sc,l=v<0?z-w:z;return `<div>${t}</div><div class="t"><span class="zero" style="left:${z}%"></span><span class="b" style="left:${l}%;width:${w}%;background:${v<0?'#8FA0FF':'#FFC300'};${v<0?'border-radius:4px 0 0 4px':''}"></span><span class="v" style="left:${v<0?z:l+w}%">${v>0?'+':''}${f(v,2)}</span></div>`}).join('');
+const cols=[['bank_name','Bank'],['requests_mn','Requests (million)',0],['all_rate','Declined, all requests',1,'%'],['other_rate','Declined, without AutoPay',1,'%'],['autopay_rate','Declined, AutoPay only',1,'%'],['autopay_share_of_declines',"AutoPay's share of declines",0,'%'],['other_rate_change_1y','Change in a year, without AutoPay (points)',1]];
+let key='other_rate_change_1y',dir=-1;
+function tab(){const r=[...D.table].sort((a,b)=>a[key]==null?1:b[key]==null?-1:(typeof a[key]==='string'?a[key].localeCompare(b[key]):a[key]-b[key])*dir);
+ $('#table').innerHTML='<table><thead><tr>'+cols.map(c=>`<th${c[0]===key?` aria-sort="${dir<0?'descending':'ascending'}"`:''}><button data-k="${c[0]}">${c[1]}</button></th>`).join('')+'</tr></thead><tbody>'+r.map(o=>'<tr>'+cols.map(c=>`<td>${c[2]==null?o[c[0]]:c[0]==='requests_mn'?Math.round(o[c[0]]).toLocaleString('en-IN'):o[c[0]]==null?'–':(c[0].endsWith('1y')&&o[c[0]]>0?'+':'')+f(o[c[0]],c[2])+(c[3]||'')}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+ $('#table').querySelectorAll('button').forEach(b=>b.onclick=()=>{dir=b.dataset.k===key?-dir:(b.dataset.k==='bank_name'?1:-1);key=b.dataset.k;tab();$(`#table button[data-k=${key}]`).focus()})}
+tab();
+const E=D.evidence;$('#evidence').innerHTML=[`<b>No impossible rows.</b> AutoPay declines never exceed all declines in 2,321 bank-months.`,`<b>They move together, one for one.</b> When a bank's AutoPay declines rise by 1, its total rises by ${f(E.slope,2)} (95% interval ${f(E.slope_low,2)} to ${f(E.slope_high,2)}).`,`<b>The wrong pairing fails.</b> Giving each bank a similar-sized bank's AutoPay numbers drops that to ${f(E.placebo.slope_mean,2)} and makes ${f(E.placebo.share_impossible_pct)}% of rows impossible.`,`<b>RBI agrees on successes.</b> Its separate count of successful payments is within 1% of NPCI's requests times approval rate, so failures are in the request count.`].map(x=>`<li>${x}</li>`).join('');
+$('#lo').textContent=f(100*E.autopay_success_per_debit_low,0)+'%';$('#hi').textContent=f(100*E.autopay_success_per_debit_high,0)+'%';
+</script>
+</body>
+</html>

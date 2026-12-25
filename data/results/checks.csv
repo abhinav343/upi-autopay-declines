@@ -1,0 +1,6 @@
+check_name,problems,tested
+AutoPay declines never exceed all declines,0,2321
+AutoPay approvals never exceed all approvals,0,2321
+AutoPay technical failures never exceed all technical failures,56,2321
+Main table percentages add to 100,0,2877
+AutoPay table percentages add to 100,43,2865

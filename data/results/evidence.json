@@ -1,0 +1,14 @@
+{
+  "slope": 1.0224509733663651,
+  "slope_low": 0.9652292505468241,
+  "slope_high": 1.0906234586556858,
+  "slope_rows": 2236,
+  "slope_banks": 52,
+  "placebo": {
+    "slope_mean": 0.6319959157901093,
+    "slope_highest": 1.0728346511760625,
+    "share_impossible_pct": 6.695061509178377
+  },
+  "autopay_success_per_debit_low": 0.22408605975552076,
+  "autopay_success_per_debit_high": 0.896344239022083
+}

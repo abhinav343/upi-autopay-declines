@@ -1,0 +1,4 @@
+duckdb==1.4.3
+pandas==2.3.3
+numpy==2.3.5
+pytest==9.0.2
